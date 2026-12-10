@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học Kanji Minna no Nihongo II (Bài 24 – 34)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-logo">漢</div>
+        <div>
+          <h1>Kanji Minna II</h1>
+          <p class="brand-sub">Bài 24 – 34 • Chia buổi A / B • Tra cứu &amp; Mini-test</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-view="study">📖 Học theo bài</button>
+        <button class="nav-btn" data-view="search">🔍 Tra cứu từ</button>
+        <button class="nav-btn" data-view="quiz">📝 Mini-test &amp; PDF</button>
+      </nav>
+
+      <div class="header-controls">
+        <label class="toggle-pill" title="Hiện hoặc ẩn phiên âm Furigana trên đầu chữ Kanji">
+          <input type="checkbox" id="toggle-furigana" checked />
+          <span>Furigana</span>
+        </label>
+        <label class="toggle-pill" title="Bật từ điển nhanh khi di chuột hoặc bôi đen chữ Nhật">
+          <input type="checkbox" id="toggle-quickdict" checked />
+          <span>Từ điển nhanh</span>
+        </label>
+        <select id="voice-select" class="voice-select" title="Chọn giọng đọc tiếng Nhật có ngữ điệu tự nhiên">
+          <option value="">Giọng mặc định</option>
+        </select>
+        <button id="speed-btn" class="speed-btn" title="Tốc độ phát âm tiếng Nhật">🔊 0.95x</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-layout">
+      <!-- Sidebar: Units -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <h2>Mục lục sách</h2>
+          <div class="overall-progress">
+            <div class="progress-text">
+              <span>Tiến độ</span>
+              <span id="overall-progress-label">0 / 130</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="overall-progress-fill"></div></div>
+          </div>
+        </div>
+        <div class="unit-list" id="unit-list"></div>
+      </aside>
+
+      <!-- Workspace -->
+      <main class="workspace">
+        <!-- View 1: Study by Unit & Session -->
+        <section id="view-study" class="view active">
+          <div class="unit-banner" id="unit-banner">
+            <div>
+              <span class="unit-badge" id="unit-badge">UNIT 24</span>
+              <h2 id="unit-title">Bài 24: Thi cử, Nghiên cứu &amp; Bắt đầu</h2>
+              <p id="unit-meta" class="unit-meta"></p>
+            </div>
+            <div class="session-tabs" id="session-tabs">
+              <button class="session-tab active" data-session="ALL">Cả bài</button>
+              <button class="session-tab" data-session="A">Buổi A</button>
+              <button class="session-tab" data-session="B">Buổi B</button>
+            </div>
+          </div>
+
+          <div class="kanji-grid" id="kanji-grid"></div>
+
+          <!-- Unit Vocabulary Table (Sorted by Kanji order in Unit) -->
+          <div class="unit-vocab-section">
+            <div class="section-head">
+              <h3>📚 Từ vựng trong bài (Đã sắp xếp theo thứ tự chữ Kanji)</h3>
+              <span class="hint-text">Di chuột hoặc bôi đen bất kỳ từ nào để tra nhanh</span>
+            </div>
+            <div class="vocab-table-wrap">
+              <table class="vocab-table" id="unit-vocab-table">
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Kanji gốc</th>
+                    <th>Từ vựng (có Furigana)</th>
+                    <th>Nghĩa tiếng Việt</th>
+                    <th>Nghe</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Search / Lookup -->
+        <section id="view-search" class="view">
+          <div class="search-panel">
+            <h2>🔍 Tra cứu Kanji &amp; Từ vựng</h2>
+            <p class="hint-text">Tìm theo chữ Kanji, Hiragana, Âm Hán Việt (vd: THÍ, NGHIỆM), hoặc nghĩa tiếng Việt.</p>
+            <div class="search-box-wrap">
+              <input type="text" id="search-input" placeholder="Nhập từ cần tìm (vd: 試, しあい, THÍ, trận đấu, 24)..." autocomplete="off" />
+              <button id="clear-search-btn" class="btn-secondary">Xóa</button>
+            </div>
+            <div class="search-filters" id="search-filters">
+              <select id="search-unit-filter">
+                <option value="ALL">Tất cả các bài (24–34)</option>
+              </select>
+              <span id="search-count" class="search-count"></span>
+            </div>
+          </div>
+          <div id="search-results" class="search-results"></div>
+        </section>
+
+        <!-- View 3: Mini-test & PDF Worksheets -->
+        <section id="view-quiz" class="view">
+          <div class="quiz-setup">
+            <h2>📝 Mini-test &amp; Bài tập PDF Worksheet</h2>
+            <div class="quiz-controls">
+              <div class="control-group">
+                <label for="quiz-unit-select">Chọn bài:</label>
+                <select id="quiz-unit-select"></select>
+              </div>
+              <div class="control-group">
+                <label for="quiz-session-select">Buổi học:</label>
+                <select id="quiz-session-select">
+                  <option value="ALL">Cả bài</option>
+                  <option value="A">Buổi A</option>
+                  <option value="B">Buổi B</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="quiz-mode-select">Dạng bài:</label>
+                <select id="quiz-mode-select">
+                  <option value="pdf">📄 Bài tập từ PDF Worksheet (Phần I &amp; II)</option>
+                  <option value="kanji">🈷️ Kiểm tra Mặt chữ (Nghĩa → Kanji)</option>
+                  <option value="reading">🗣️ Kiểm tra Cách đọc (Kanji → Hiragana)</option>
+                  <option value="vocab">🔗 Kiểm tra Từ vựng (Ghép từ trong sách)</option>
+                </select>
+              </div>
+              <button id="start-quiz-btn" class="btn-primary">Bắt đầu làm bài</button>
+            </div>
+          </div>
+          <div id="quiz-container" class="quiz-container"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Kanji Detail Modal -->
+  <div class="modal-backdrop" id="kanji-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close" aria-label="Đóng">✕</button>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Quick Dictionary Floating Popup -->
+  <div id="quick-dict-popup" class="quick-dict-popup" aria-hidden="true"></div>
+
+  <!-- Data Scripts (Works directly via file:// without a server) -->
+  <script src="data/units-24-27.js"></script>
+  <script src="data/units-28-31.js"></script>
+  <script src="data/units-32-34.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/stroke.js"></script>
+  <script src="js/quickdict.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
