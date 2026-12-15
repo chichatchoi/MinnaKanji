@@ -130,11 +130,25 @@ window.QuickDict = (function () {
     ["冬", "ふゆ", "Mùa đông"]
   ];
 
-  function buildIndex(units) {
+  function buildIndex(units, minnaLessons) {
     kanjiMap.clear();
     vocabMap.clear();
     CORE_VOCAB.forEach(([word, reading, meaning]) => {
       vocabMap.set(word, { word, reading, meaning, source: "core" });
+    });
+    (minnaLessons || []).forEach((lesson) => {
+      (lesson.vocab || []).forEach((v) => {
+        const cleanWord = v.word.replace(/\[.*?\]/g, "");
+        if (!vocabMap.has(cleanWord)) {
+          vocabMap.set(cleanWord, {
+            word: cleanWord,
+            reading: v.reading,
+            meaning: v.meaning,
+            unit: lesson.unit,
+            source: "minna"
+          });
+        }
+      });
     });
     units.forEach((u) => {
       u.kanji.forEach((k) => {
@@ -333,19 +347,12 @@ window.QuickDict = (function () {
   async function fetchRemoteWord(text) {
     if (remoteWordCache.has(text)) return remoteWordCache.get(text);
     try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=vi&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ja|vi`;
       const res = await fetch(url);
       if (!res.ok) return null;
       const data = await res.json();
-      let vi = "";
-      let romaji = "";
-      if (Array.isArray(data) && Array.isArray(data[0])) {
-        data[0].forEach((part) => {
-          if (part[0]) vi += part[0];
-          if (part[3]) romaji = part[3];
-        });
-      }
-      const result = { word: text, vi: vi.trim(), romaji: romaji.trim() };
+      const vi = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText.trim() : "";
+      const result = { word: text, vi, romaji: "" };
       remoteWordCache.set(text, result);
       return result;
     } catch (_) {
