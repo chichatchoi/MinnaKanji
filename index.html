@@ -2,7 +2,9 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#274c77" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Học Tiếng Nhật Minna no Nihongo II (Bài 24 – 50)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,6 +16,7 @@
     <!-- Top Header -->
     <header class="top-header">
       <div class="brand">
+        <button id="mobile-drawer-btn" class="mobile-drawer-btn" aria-label="Mở mục lục bài học">☰</button>
         <div class="brand-logo">日</div>
         <div>
           <h1>Minna no Nihongo II</h1>
@@ -40,8 +43,11 @@
           <option value="">Giọng mặc định</option>
         </select>
         <button id="speed-btn" class="speed-btn" title="Tốc độ phát âm tiếng Nhật">🔊 0.95x</button>
+        <button id="account-btn" class="account-btn" title="Đăng nhập &amp; Đồng bộ tiến độ học">👤 Đăng nhập</button>
       </div>
     </header>
+
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
 
     <!-- Main Content -->
     <div class="main-layout">
@@ -218,6 +224,14 @@
   <!-- Quick Dictionary Floating Popup -->
   <div id="quick-dict-popup" class="quick-dict-popup" aria-hidden="true"></div>
 
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng di động">
+    <button class="mb-nav-btn active" data-view="study"><span>📖</span><small>Bài học</small></button>
+    <button class="mb-nav-btn" data-view="practice"><span>🎯</span><small>Ôn tập</small></button>
+    <button class="mb-nav-btn" data-view="search"><span>🔍</span><small>Tra cứu</small></button>
+    <button class="mb-nav-btn" id="mb-drawer-btn"><span>📚</span><small>Mục lục</small></button>
+  </nav>
+
   <!-- Data Scripts -->
   <script src="data/units-24-27.js"></script>
   <script src="data/units-28-31.js"></script>
@@ -226,6 +240,7 @@
   <script src="data/minna-34-42.js"></script>
   <script src="data/minna-43-50.js"></script>
   <!-- App Scripts -->
+  <script src="js/auth.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/stroke.js"></script>
   <script src="js/quickdict.js"></script>

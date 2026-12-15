@@ -2,9 +2,13 @@
   const KANJI_UNITS = (window.KANJI_UNITS || []).sort((a, b) => a.unit - b.unit);
   const MINNA_LESSONS = (window.MINNA_LESSONS || []).sort((a, b) => a.unit - b.unit);
 
-  const KANJI_STORAGE_KEY = "kanji_minna2_mastered_v1";
-  const VOCAB_STORAGE_KEY = "vocab_minna2_mastered_v1";
-
+  let currentUser = window.AuthManager.getCurrentUser();
+  let userData = window.AuthManager.loadUserData(currentUser);
+  let currentUnit = userData.lastUnit || 26;
+  let currentTab = "vocab"; // "vocab" | "grammar" | "kanji"
+  let currentSession = "ALL";
+  let masteredKanji = new Set(userData.masteredKanji || []);
+  let masteredVocab = new Set(userData.masteredVocab || []);
   // Build unified list of lessons 24..50
   const ALL_UNIT_NUMS = Array.from(
     new Set([...KANJI_UNITS.map((u) => u.unit), ...MINNA_LESSONS.map((l) => l.unit)])
@@ -21,12 +25,6 @@
       minnaObj: m
     };
   });
-
-  let currentUnit = 26;
-  let currentTab = "vocab"; // "vocab" | "grammar" | "kanji"
-  let currentSession = "ALL";
-  let masteredKanji = new Set(JSON.parse(localStorage.getItem(KANJI_STORAGE_KEY) || "[]"));
-  let masteredVocab = new Set(JSON.parse(localStorage.getItem(VOCAB_STORAGE_KEY) || "[]"));
 
   // Build QuickDict index with both Kanji 24-34 and Minna 26-50 vocab
   window.QuickDict.buildIndex(KANJI_UNITS, MINNA_LESSONS);
@@ -70,11 +68,53 @@
   const practiceContainerEl = document.getElementById("practice-container");
   let selectedPracticeUnits = new Set([26]);
 
+  const accountBtn = document.getElementById("account-btn");
+  const sidebarEl = document.getElementById("sidebar");
+  const drawerBackdropEl = document.getElementById("drawer-backdrop");
+
+  function updateAccountBtn() {
+    const name = window.AuthManager.getDisplayName();
+    if (name) {
+      accountBtn.textContent = `👤 ${name}`;
+      accountBtn.classList.add("logged-in");
+    } else {
+      accountBtn.textContent = "👤 Đăng nhập";
+      accountBtn.classList.remove("logged-in");
+    }
+  }
+
   function saveProgress() {
-    localStorage.setItem(KANJI_STORAGE_KEY, JSON.stringify(Array.from(masteredKanji)));
-    localStorage.setItem(VOCAB_STORAGE_KEY, JSON.stringify(Array.from(masteredVocab)));
+    const cur = window.AuthManager.loadUserData(currentUser);
+    window.AuthManager.saveUserData(currentUser, {
+      ...cur,
+      masteredKanji: Array.from(masteredKanji),
+      masteredVocab: Array.from(masteredVocab),
+      lastUnit: currentUnit
+    });
     updateOverallProgress();
     renderSidebar();
+  }
+
+  window.AuthManager.onAuthChange((newUser) => {
+    currentUser = newUser;
+    const data = window.AuthManager.loadUserData(currentUser);
+    masteredKanji = new Set(data.masteredKanji || []);
+    masteredVocab = new Set(data.masteredVocab || []);
+    if (data.lastUnit) currentUnit = data.lastUnit;
+    updateAccountBtn();
+    updateOverallProgress();
+    renderSidebar();
+    renderLessonView();
+  });
+
+  function openDrawer() {
+    sidebarEl.classList.add("open");
+    drawerBackdropEl.classList.add("open");
+  }
+
+  function closeDrawer() {
+    sidebarEl.classList.remove("open");
+    drawerBackdropEl.classList.remove("open");
   }
 
   function updateOverallProgress() {
@@ -117,6 +157,7 @@
           currentTab = "vocab";
         }
         switchView("study");
+        closeDrawer();
         renderSidebar();
         renderLessonView();
       });
@@ -825,6 +866,9 @@
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-view") === viewName);
     });
+    document.querySelectorAll(".mb-nav-btn[data-view]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-view") === viewName);
+    });
     document.querySelectorAll(".view").forEach((v) => {
       v.classList.toggle("active", v.id === `view-${viewName}`);
     });
@@ -834,6 +878,20 @@
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+  });
+  document.querySelectorAll(".mb-nav-btn[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeDrawer();
+      switchView(btn.getAttribute("data-view"));
+    });
+  });
+
+  document.getElementById("mobile-drawer-btn").addEventListener("click", openDrawer);
+  document.getElementById("mb-drawer-btn").addEventListener("click", openDrawer);
+  drawerBackdropEl.addEventListener("click", closeDrawer);
+
+  accountBtn.addEventListener("click", () => {
+    window.AuthManager.renderAuthModal(modalEl, modalBodyEl);
   });
 
   document.querySelectorAll(".lesson-tab").forEach((tab) => {
@@ -867,6 +925,7 @@
   }
 
   // Init
+  updateAccountBtn();
   populateSelects();
   updateOverallProgress();
   renderSidebar();
